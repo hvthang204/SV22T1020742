@@ -1,0 +1,29 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    Layout = null;
+    var orderId = (int)ViewBag.OrderId;
+    var shippers = ViewBag.Shippers as List<SelectListItem> ?? new List<SelectListItem>();
+}
+<form method="post" action="~/Order/Shipping/@orderId">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@orderId" />
+
+    <div class="modal-header text-bg-info">
+        <strong class="modal-title">Chọn người giao hàng</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <div class="mb-2">
+            <label class="form-label">Người giao hàng</label>
+            <select class="form-select" name="shipperID" asp-items="shippers"></select>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-bicycle"></i> Giao hàng
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+    </div>
+</form>

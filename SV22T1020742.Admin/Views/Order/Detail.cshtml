@@ -1,0 +1,272 @@
+﻿@model SV22T1020742.Admin.Models.OrderDetailModel
+@using SV22T1020742.Models.Sales
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+
+    var order = Model.Order;
+    var canAccept = order != null && order.Status == OrderStatusEnum.New;
+    var canReject = order != null && order.Status == OrderStatusEnum.New;
+    var canCancel = order != null && (order.Status == OrderStatusEnum.New || order.Status == OrderStatusEnum.Accepted);
+    var canShip = order != null && order.Status == OrderStatusEnum.Accepted;
+    var canFinish = order != null && order.Status == OrderStatusEnum.Shipping;
+    var canEditDetails = order != null && order.Status == OrderStatusEnum.New;
+
+    string statusClass = "alert-secondary";
+    string statusIcon = "bi-info-circle-fill";
+    string statusText = "Không xác định";
+    string statusTime = "";
+
+    if (order != null)
+    {
+        switch (order.Status)
+        {
+            case OrderStatusEnum.New:
+                statusClass = "alert-warning";
+                statusIcon = "bi-hourglass-split";
+                statusText = "Đơn hàng mới tạo";
+                statusTime = order.OrderTime.ToString("dd/MM/yyyy HH:mm");
+                break;
+            case OrderStatusEnum.Accepted:
+                statusClass = "alert-primary";
+                statusIcon = "bi-check-circle-fill";
+                statusText = "Đã duyệt";
+                statusTime = order.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "";
+                break;
+            case OrderStatusEnum.Shipping:
+                statusClass = "alert-info";
+                statusIcon = "bi-truck";
+                statusText = "Đang giao hàng";
+                statusTime = order.ShippedTime?.ToString("dd/MM/yyyy HH:mm") ?? "";
+                break;
+            case OrderStatusEnum.Completed:
+                statusClass = "alert-success";
+                statusIcon = "bi-check-circle-fill";
+                statusText = "Đã hoàn tất";
+                statusTime = order.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "";
+                break;
+            case OrderStatusEnum.Cancelled:
+                statusClass = "alert-secondary";
+                statusIcon = "bi-x-circle-fill";
+                statusText = "Đã hủy";
+                statusTime = order.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "";
+                break;
+            case OrderStatusEnum.Rejected:
+                statusClass = "alert-danger";
+                statusIcon = "bi-x-octagon-fill";
+                statusText = "Đã bị từ chối";
+                statusTime = order.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "";
+                break;
+        }
+    }
+}
+
+@if (order == null)
+{
+    <div class="alert alert-danger">Không tìm thấy đơn hàng.</div>
+    return;
+}
+
+@section PageToolBar {
+    <div class="btn-group">
+        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-gear me-1"></i>
+            Xử lý đơn hàng
+        </button>
+        <ul class="dropdown-menu">
+            @if (canAccept)
+            {
+                <li><a class="dropdown-item open-modal" href="~/Order/Accept/@order.OrderID">Duyệt đơn hàng</a></li>
+            }
+            @if (canShip)
+            {
+                <li><a class="dropdown-item open-modal" href="~/Order/Shipping/@order.OrderID">Chuyển giao hàng</a></li>
+            }
+            @if (canFinish)
+            {
+                <li><a class="dropdown-item open-modal" href="~/Order/Finish/@order.OrderID">Hoàn tất đơn hàng</a></li>
+            }
+            @if (canCancel || canReject)
+            {
+                <li><hr class="dropdown-divider"></li>
+            }
+            @if (canCancel)
+            {
+                <li><a class="dropdown-item text-danger open-modal" href="~/Order/Cancel/@order.OrderID">Hủy đơn hàng</a></li>
+            }
+            @if (canReject)
+            {
+                <li><a class="dropdown-item text-danger open-modal" href="~/Order/Reject/@order.OrderID">Từ chối đơn hàng</a></li>
+            }
+        </ul>
+    </div>
+
+    <a href="~/Order/Delete/@order.OrderID" class="btn btn-danger ms-1 open-modal">
+        <i class="bi bi-trash"></i>
+        Xóa
+    </a>
+
+    <a href="~/Order" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="alert @statusClass d-flex align-items-center mb-3">
+    <i class="bi @statusIcon fs-4 me-2"></i>
+    <div>
+        <strong>Trạng thái đơn hàng:</strong> @statusText
+        @if (!string.IsNullOrWhiteSpace(statusTime))
+        {
+            <span> lúc <b>@statusTime</b></span>
+        }
+    </div>
+</div>
+
+<div class="card card-primary card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-receipt me-2"></i>Thông tin đơn hàng</h5>
+    </div>
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Mã đơn hàng</div>
+            <div class="col-md-3">@order.OrderID</div>
+            <div class="col-md-3 fw-bold">Ngày lập</div>
+            <div class="col-md-3">@order.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 fw-bold">Nhân viên phụ trách</div>
+            <div class="col-md-3">@(string.IsNullOrWhiteSpace(order.EmployeeName) ? "-" : order.EmployeeName)</div>
+            <div class="col-md-3 fw-bold">Ngày nhận đơn</div>
+            <div class="col-md-3">@(order.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "-")</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-info card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-person me-2"></i>Thông tin khách hàng</h5>
+    </div>
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Khách hàng</div>
+            <div class="col-md-3">@order.CustomerName</div>
+            <div class="col-md-3 fw-bold">Tên giao dịch</div>
+            <div class="col-md-3">@order.CustomerContactName</div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Email</div>
+            <div class="col-md-3">@order.CustomerEmail</div>
+            <div class="col-md-3 fw-bold">Điện thoại</div>
+            <div class="col-md-3">@order.CustomerPhone</div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 fw-bold">Địa chỉ</div>
+            <div class="col-md-9">@order.CustomerAddress</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-success card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-truck me-2"></i>Thông tin giao hàng</h5>
+    </div>
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Người giao hàng</div>
+            <div class="col-md-3">@(string.IsNullOrWhiteSpace(order.ShipperName) ? "-" : order.ShipperName)</div>
+            <div class="col-md-3 fw-bold">Điện thoại</div>
+            <div class="col-md-3">@(string.IsNullOrWhiteSpace(order.ShipperPhone) ? "-" : order.ShipperPhone)</div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Địa chỉ giao hàng</div>
+            <div class="col-md-9">@order.DeliveryAddress</div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 fw-bold">Tỉnh / Thành</div>
+            <div class="col-md-9">@order.DeliveryProvince</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-secondary card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-box-seam me-2"></i>Danh sách mặt hàng</h5>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-secondary text-center">
+                <tr>
+                    <th>STT</th>
+                    <th>Tên hàng</th>
+                    <th>ĐVT</th>
+                    <th>Số lượng</th>
+                    <th>Giá</th>
+                    <th>Thành tiền</th>
+                    <th style="width:90px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var stt = 0;
+                    decimal sum = 0;
+                }
+                @if (!Model.Details.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Đơn hàng chưa có mặt hàng.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Details)
+                    {
+                        stt++;
+                        sum += item.TotalPrice;
+                        <tr>
+                            <td class="text-center">@stt</td>
+                            <td>@item.ProductName</td>
+                            <td class="text-center">@item.Unit</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end">@item.SalePrice.ToString("N0")</td>
+                            <td class="text-end">@item.TotalPrice.ToString("N0")</td>
+                            <td class="text-end text-nowrap">
+                                @if (canEditDetails)
+                                {
+                                    <a href="~/Order/EditCartItem/@order.OrderID?productId=@item.ProductID" class="btn btn-sm btn-primary open-modal">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="~/Order/DeleteCartItem/@order.OrderID?productId=@item.ProductID" class="btn btn-sm btn-danger open-modal">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+
+                    <tr>
+                        <th colspan="5" class="text-end">Tổng cộng</th>
+                        <th class="text-end">@sum.ToString("N0")</th>
+                        <th></th>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card-body .row {
+            border-bottom: 1px dotted #646464;
+        }
+    </style>
+}

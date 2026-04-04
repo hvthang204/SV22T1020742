@@ -1,0 +1,53 @@
+﻿@{
+    ViewBag.Title = "Thêm người giao hàng";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-truck me-2"></i>
+                    Thông tin người giao hàng
+                </h3>
+            </div>
+
+            <form method="post" action="">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <!-- Tên người giao hàng -->
+                        <div class="col-12">
+                            <label class="form-label">Tên người giao hàng</label>
+                            <input type="text"
+                                   name="ShipperName"
+                                   class="form-control"
+                                   placeholder="Nhập tên người giao hàng"
+                                   required>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="col-12">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="tel"
+                                   name="Phone"
+                                   class="form-control"
+                                   placeholder="VD: 0905 111 222"
+                                   required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Lưu dữ liệu
+                    </button>
+                    <a href="~/Shipper" class="btn btn-secondary ms-2">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
