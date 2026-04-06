@@ -72,5 +72,6 @@ namespace SV22T1020742.DataLayers.Interfaces
         /// <param name="productID"></param>
         /// <returns></returns>
         Task<bool> DeleteDetailAsync(int orderID, int productID);
+        Task<PagedResult<OrderViewInfo>> ListByCustomerAsync(int customerID, OrderSearchInput input);
     }
 }

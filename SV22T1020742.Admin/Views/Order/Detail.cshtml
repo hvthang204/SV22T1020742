@@ -6,7 +6,9 @@
     var order = Model.Order;
     var canAccept = order != null && order.Status == OrderStatusEnum.New;
     var canReject = order != null && order.Status == OrderStatusEnum.New;
-    var canCancel = order != null && (order.Status == OrderStatusEnum.New || order.Status == OrderStatusEnum.Accepted);
+    var canCancel = order != null && (order.Status == OrderStatusEnum.New
+                                      || order.Status == OrderStatusEnum.Accepted
+                                      || order.Status == OrderStatusEnum.Shipping);
     var canShip = order != null && order.Status == OrderStatusEnum.Accepted;
     var canFinish = order != null && order.Status == OrderStatusEnum.Shipping;
     var canEditDetails = order != null && order.Status == OrderStatusEnum.New;

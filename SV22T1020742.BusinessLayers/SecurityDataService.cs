@@ -1,5 +1,5 @@
 using SV22T1020742.DataLayers.Interfaces;
-using SV22T1020742.DataLayers.SQLServer; 
+using SV22T1020742.DataLayers.SQLServer;
 using SV22T1020742.Models.Security;
 
 namespace SV22T1020742.BusinessLayers
@@ -10,10 +10,12 @@ namespace SV22T1020742.BusinessLayers
     public static class SecurityDataService
     {
         private static readonly IUserAccountRepository employeeAccountDB;
+        private static readonly IUserAccountRepository customerAccountDB;
 
         static SecurityDataService()
         {
             employeeAccountDB = new EmployeeAccountRepository(Configuration.ConnectionString);
+            customerAccountDB = new CustomerAccountRepository(Configuration.ConnectionString);
         }
 
         /// <summary>
@@ -40,6 +42,32 @@ namespace SV22T1020742.BusinessLayers
                 return false;
 
             return await employeeAccountDB.ChangePasswordAsync(userName, password);
+        }
+
+        /// <summary>
+        /// Kiểm tra tài khoản khách hàng
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <param name="password"></param>
+        public static async Task<UserAccount?> CustomerAuthorizeAsync(string userName, string password)
+        {
+            if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
+                return null;
+
+            return await customerAccountDB.AuthorizeAsync(userName, password);
+        }
+
+        /// <summary>
+        /// Đổi mật khẩu tài khoản khách hàng
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <param name="password"></param>
+        public static async Task<bool> ChangeCustomerPasswordAsync(string userName, string password)
+        {
+            if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
+                return false;
+
+            return await customerAccountDB.ChangePasswordAsync(userName, password);
         }
     }
 }

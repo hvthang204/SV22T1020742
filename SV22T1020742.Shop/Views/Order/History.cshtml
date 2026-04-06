@@ -1,0 +1,99 @@
+﻿@model SV22T1020742.Models.Common.PagedResult<SV22T1020742.Models.Sales.OrderViewInfo>
+@using SV22T1020742.Models.Sales
+@{
+    ViewData["Title"] = "Lịch sử mua hàng";
+}
+
+<div class="section-label-wrap">
+    <span class="rule-line"></span>
+    <span class="small-caps-label">Lịch sử mua hàng</span>
+    <span class="rule-line"></span>
+</div>
+
+@if (!Model.DataItems.Any())
+{
+    <div class="editor-card p-4">
+        <div class="alert alert-info mb-0">Bạn chưa có đơn hàng nào.</div>
+    </div>
+}
+else
+{
+    <div class="editor-card p-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th style="width:100px"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.DataItems)
+                    {
+                        <tr>
+                            <td>#@item.OrderID</td>
+                            <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end text-accent fw-semibold">@item.SumOfPrice.ToString("N0")</td>
+                            <td class="text-center">
+                                @switch (item.Status)
+                                {
+                                    case OrderStatusEnum.New:
+                                        <span class="badge bg-warning text-dark">Mới tạo</span>
+                                        break;
+                                    case OrderStatusEnum.Accepted:
+                                        <span class="badge bg-primary">Đang chuẩn bị</span>
+                                        break;
+                                    case OrderStatusEnum.Shipping:
+                                        <span class="badge bg-info text-dark">Đang giao</span>
+                                        break;
+                                    case OrderStatusEnum.Completed:
+                                        <span class="badge bg-success">Hoàn tất</span>
+                                        break;
+                                    case OrderStatusEnum.Cancelled:
+                                        @if (item.ShippedTime.HasValue)
+                                        {
+                                            <span class="badge bg-danger">Giao hàng thất bại</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Đã hủy</span>
+                                        }
+                                        break;
+                                    case OrderStatusEnum.Rejected:
+                                        <span class="badge bg-danger">Bị từ chối</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a class="btn btn-shop-outline btn-sm" href="~/Order/Detail/@item.OrderID">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <ul class="pagination mt-4">
+        @foreach (var p in Model.GetDisplayPages())
+        {
+            if (p.IsCurrent)
+            {
+                <li class="page-item active"><span class="page-link">@p.Page</span></li>
+            }
+            else if (p.IsEllipsis)
+            {
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            }
+            else
+            {
+                <li class="page-item">
+                    <a class="page-link" href="~/Order/History?page=@p.Page">@p.Page</a>
+                </li>
+            }
+        }
+    </ul>
+}

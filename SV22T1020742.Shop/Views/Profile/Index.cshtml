@@ -1,0 +1,71 @@
+﻿@model SV22T1020742.Shop.Models.ProfileInput
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<div class="section-label-wrap">
+    <span class="rule-line"></span>
+    <span class="small-caps-label">Hồ sơ khách hàng</span>
+    <span class="rule-line"></span>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="editor-card p-4">
+            <h4 class="editor-title mb-3">Thông tin cá nhân</h4>
+
+            @if (ViewBag.SuccessMessage != null)
+            {
+                <div class="alert alert-success">@ViewBag.SuccessMessage</div>
+            }
+
+            <form method="post" action="~/Profile/Index">
+                @Html.AntiForgeryToken()
+                <input asp-for="CustomerID" type="hidden" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CustomerName" class="form-label"></label>
+                        <input asp-for="CustomerName" class="form-control" />
+                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ContactName" class="form-label"></label>
+                        <input asp-for="ContactName" class="form-control" />
+                        <span asp-validation-for="ContactName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Province" class="form-label"></label>
+                        <select asp-for="Province" class="form-select" asp-items="ViewBag.Provinces"></select>
+                        <span asp-validation-for="Province" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-shop-primary">Lưu thông tin</button>
+                    <a href="~/Account/ChangePassword" class="btn btn-shop-outline">Đổi mật khẩu</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

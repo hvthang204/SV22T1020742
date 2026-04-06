@@ -27,10 +27,19 @@ namespace SV22T1020742.DataLayers.SQLServer
                 ? ""
                 : $"%{input.SearchValue}%";
 
+            var categoryIds = (input.CategoryIDs ?? new List<int>())
+                .Where(x => x > 0)
+                .Distinct()
+                .ToArray();
+
+            bool hasCategoryFilter = categoryIds.Length > 0;
+            if (!hasCategoryFilter)
+                categoryIds = new[] { 0 }; // tránh IN () rỗng
+
             string countSql = @"
                 SELECT COUNT(*) FROM Products
                 WHERE (@SearchValue = N'' OR ProductName LIKE @SearchValue)
-                  AND (@CategoryID = 0  OR CategoryID = @CategoryID)
+                  AND (@HasCategoryFilter = 0 OR CategoryID IN @CategoryIDs)
                   AND (@SupplierID = 0  OR SupplierID = @SupplierID)
                   AND (@MinPrice = 0    OR Price >= @MinPrice)
                   AND (@MaxPrice = 0    OR Price <= @MaxPrice)";
@@ -38,20 +47,25 @@ namespace SV22T1020742.DataLayers.SQLServer
             string dataSql = @"
                 SELECT * FROM Products
                 WHERE (@SearchValue = N'' OR ProductName LIKE @SearchValue)
-                  AND (@CategoryID = 0  OR CategoryID = @CategoryID)
+                  AND (@HasCategoryFilter = 0 OR CategoryID IN @CategoryIDs)
                   AND (@SupplierID = 0  OR SupplierID = @SupplierID)
                   AND (@MinPrice = 0    OR Price >= @MinPrice)
                   AND (@MaxPrice = 0    OR Price <= @MaxPrice)
-                ORDER BY ProductName
+                ORDER BY
+                    CASE WHEN @SortBy = N'price_asc'  THEN Price END ASC,
+                    CASE WHEN @SortBy = N'price_desc' THEN Price END DESC,
+                    ProductName ASC
                 OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
 
             var param = new
             {
                 SearchValue = searchParam,
-                input.CategoryID,
+                HasCategoryFilter = hasCategoryFilter ? 1 : 0,
+                CategoryIDs = categoryIds,
                 input.SupplierID,
                 input.MinPrice,
                 input.MaxPrice,
+                SortBy = input.SortBy ?? "",
                 Offset = input.Offset,
                 input.PageSize
             };
@@ -138,7 +152,6 @@ namespace SV22T1020742.DataLayers.SQLServer
             using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync();
 
-            // Xóa ảnh và thuộc tính liên quan trước, sau đó xóa mặt hàng
             string sql = @"
                 DELETE FROM ProductPhotos     WHERE ProductID = @ProductID;
                 DELETE FROM ProductAttributes WHERE ProductID = @ProductID;
@@ -157,8 +170,6 @@ namespace SV22T1020742.DataLayers.SQLServer
             int count = await connection.ExecuteScalarAsync<int>(sql, new { ProductID = productID });
             return count > 0;
         }
-
-        // ── Attributes ────────────────────────────────────────────────────────────
 
         public async Task<List<ProductAttribute>> ListAttributesAsync(int productID)
         {
@@ -233,8 +244,6 @@ namespace SV22T1020742.DataLayers.SQLServer
             int rowsAffected = await connection.ExecuteAsync(sql, new { AttributeID = attributeID });
             return rowsAffected > 0;
         }
-
-        // ── Photos ────────────────────────────────────────────────────────────────
 
         public async Task<List<ProductPhoto>> ListPhotosAsync(int productID)
         {

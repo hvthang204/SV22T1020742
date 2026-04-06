@@ -68,6 +68,25 @@ namespace SV22T1020742.BusinessLayers
             return await orderDB.DeleteAsync(orderID);
         }
 
+        /// <summary>
+        /// Tìm kiếm và lấy danh sách đơn hàng của một khách hàng dưới dạng phân trang
+        /// </summary>
+        public static async Task<PagedResult<OrderViewInfo>> ListOrdersByCustomerAsync(int customerID, OrderSearchInput input)
+        {
+            if (customerID <= 0)
+            {
+                return new PagedResult<OrderViewInfo>
+                {
+                    Page = input.Page,
+                    PageSize = input.PageSize,
+                    RowCount = 0,
+                    DataItems = new List<OrderViewInfo>()
+                };
+            }
+
+            return await orderDB.ListByCustomerAsync(customerID, input);
+        }
+
         #endregion
 
         #region Order Status Processing
@@ -116,11 +135,12 @@ namespace SV22T1020742.BusinessLayers
         public static async Task<bool> CancelOrderAsync(int orderID)
         {
             var order = await orderDB.GetAsync(orderID);
-            if (order == null) 
+            if (order == null)
                 return false;
 
             if (order.Status != OrderStatusEnum.New &&
-                order.Status != OrderStatusEnum.Accepted)
+                order.Status != OrderStatusEnum.Accepted &&
+                order.Status != OrderStatusEnum.Shipping)
                 return false;
 
             order.FinishedTime = DateTime.Now;

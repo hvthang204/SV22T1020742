@@ -1,8 +1,74 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model SV22T1020742.Shop.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="editor-card hero-editorial p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <h1 class="hero-title mb-2">Chào mừng đến với TNP Shop</h1>
+            <p class="text-muted mb-4">
+                Chọn nhanh món bạn cần, xem giá rõ ràng và đặt hàng chỉ trong vài bước.
+                Bạn cũng có thể lọc theo danh mục hoặc khoảng giá để tìm đúng sản phẩm phù hợp.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="~/Product/Index" class="btn btn-shop-primary">Xem tất cả sản phẩm</a>
+                <a href="~/Home/Privacy" class="btn btn-shop-outline">Tìm hiểu về chúng tôi</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="hero-quote">
+                <div class="small-caps-label mb-2">Editorial Commerce</div>
+                <p class="mb-0">
+                    “Trải nghiệm mua sắm tốt không cần phô trương — chỉ cần đúng, rõ và nhất quán.”
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-label-wrap">
+    <span class="rule-line"></span>
+    <span class="small-caps-label featured-label">Sản phẩm nổi bật</span>
+    <span class="rule-line"></span>
+</div>
+
+<div class="row g-4">
+    @if (!Model.FeaturedProducts.Any())
+    {
+        <div class="col-12">
+            <div class="editor-card p-4">
+                <div class="alert alert-info mb-0">Hiện chưa có sản phẩm đang bán.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        foreach (var item in Model.FeaturedProducts)
+        {
+            <div class="col-md-6 col-xl-3">
+                <div class="editor-card h-100 d-flex flex-column">
+                    <img class="product-thumb"
+                         src="~/images/products/@(string.IsNullOrWhiteSpace(item.Photo) ? "nophoto.png" : item.Photo)" />
+
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h6 class="editor-title">@item.ProductName</h6>
+                        <div class="text-accent fw-semibold mb-3">@item.Price.ToString("N0") đ</div>
+
+                        <div class="mt-auto d-flex gap-2">
+                            <a class="btn btn-shop-outline btn-sm" href="~/Product/Detail/@item.ProductID">Chi tiết</a>
+                            <form method="post" action="~/Cart/AddItem">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductID" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-shop-primary btn-sm">Thêm giỏ</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
 </div>

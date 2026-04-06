@@ -1,46 +1,163 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using SV22T1020742.Shop.AppCodes
+@{
+    var cartCount = 0;
+    try
+    {
+        cartCount = ShoppingCartHelper.GetShoppingCart().Count;
+    }
+    catch
+    {
+        cartCount = 0;
+    }
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var currentUser = User.GetUserData();
+    var displayName = string.IsNullOrWhiteSpace(currentUser?.DisplayName)
+        ? "Thông tin cá nhân"
+        : currentUser!.DisplayName;
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SV22T1020742.Shop</title>
+    <title>@ViewData["Title"] - TNP Shop</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SV22T1020742.Shop.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SV22T1020742.Shop</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+<body class="shop-body">
+    <header class="shop-header sticky-top">
+        <nav class="navbar navbar-expand-lg shop-navbar">
+            <div class="container">
+                <a class="navbar-brand shop-brand" href="~/">TNP Shop</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#shopNavbar">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="shopNavbar">
+                    <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link shop-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")" href="~/">Trang chủ</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link shop-nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active" : "")" href="~/Home/Privacy">Giới thiệu</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link shop-nav-link @(currentController == "Product" ? "active" : "")" href="~/Product/Index">Sản phẩm</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link shop-nav-link @(currentController == "Cart" ? "active" : "")" href="~/Cart/Index">
+                                Giỏ hàng
+                                @if (cartCount > 0)
+                                {
+                                    <span class="badge rounded-pill text-bg-dark ms-1">@cartCount</span>
+                                }
+                            </a>
+                        </li>
+                    </ul>
+
+                    @if (currentController != "Product")
+                    {
+                        <form class="d-flex shop-search my-3 my-lg-0 me-lg-3" method="get" action="~/Product/Index">
+                            <input class="form-control" type="text" name="SearchValue" placeholder="Tìm sản phẩm..." />
+                            <button class="btn btn-shop-primary" type="submit">Tìm</button>
+                        </form>
+                    }
+
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle shop-nav-link" href="#" data-bs-toggle="dropdown">@displayName</a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="~/Profile/Index">Hồ sơ</a></li>
+                                    <li><a class="dropdown-item" href="~/Order/History">Đơn hàng của tôi</a></li>
+                                    <li><a class="dropdown-item" href="~/Account/ChangePassword">Đổi mật khẩu</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item text-danger" href="~/Account/Logout">Đăng xuất</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link shop-nav-link" href="~/Account/Login">Đăng nhập</a></li>
+                            <li class="nav-item"><a class="nav-link shop-nav-link" href="~/Account/Register">Đăng ký</a></li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SV22T1020742.Shop - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main class="container py-4">
+        @if (TempData["CartMessage"] is string message)
+        {
+            var alertType = TempData["CartMessageType"]?.ToString() ?? "success";
+            <div class="alert alert-@alertType alert-dismissible fade show" role="alert">
+                @message
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="shop-footer">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand mb-2">TNP Shop</div>
+                    <p class="text-muted mb-0">
+                        Trải nghiệm mua sắm tinh tế với giao diện biên tập hiện đại, nội dung rõ ràng và quy trình đặt hàng minh bạch.
+                    </p>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <div class="small-caps-label mb-2">Điều hướng</div>
+                    <ul class="list-unstyled mb-0 footer-links">
+                        <li><a href="~/">Trang chủ</a></li>
+                        <li><a href="~/Home/Privacy">Giới thiệu</a></li>
+                        <li><a href="~/Product/Index">Sản phẩm</a></li>
+                        <li><a href="~/Cart/Index">Giỏ hàng</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="small-caps-label mb-2">Hỗ trợ khách hàng</div>
+                    <ul class="list-unstyled mb-0 footer-links">
+                        <li><a href="~/Order/History">Theo dõi đơn hàng</a></li>
+                        <li><a href="~/Profile/Index">Thông tin cá nhân</a></li>
+                        <li><a href="~/Account/ChangePassword">Đổi mật khẩu</a></li>
+                        <li><a href="~/Account/Login">Đăng nhập / Đăng ký</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3">
+                    <div class="small-caps-label mb-2">Liên hệ</div>
+                    <ul class="list-unstyled mb-0 text-muted">
+                        <li>Hotline: 1900 1020</li>
+                        <li>Email: support@tnpshop.vn</li>
+                        <li>Địa chỉ: 77 Nguyễn Huệ, TP Huế</li>
+                        <li>Giờ làm việc: 08:00 - 22:00</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <div class="text-muted">© 2026 TNP Shop. All rights reserved.</div>
+                <div class="text-muted">Thanh toán an toàn • Giao hàng toàn quốc</div>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

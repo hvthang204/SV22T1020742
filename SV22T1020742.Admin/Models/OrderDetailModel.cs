@@ -1,9 +1,9 @@
-using SV22T1020742.Models.Sales;
+﻿using SV22T1020742.Models.Sales;
 
 namespace SV22T1020742.Admin.Models
 {
     /// <summary>
-    /// D? li?u hi?n th? cho trang chi ti?t ��n h�ng
+    /// Dữ liệu hiển thị cho trang chi tiết đơn hàng
     /// </summary>
     public class OrderDetailModel
     {

@@ -274,5 +274,63 @@ namespace SV22T1020742.DataLayers.SQLServer
             int rowsAffected = await connection.ExecuteAsync(sql, new { OrderID = orderID, ProductID = productID });
             return rowsAffected > 0;
         }
+
+        public async Task<PagedResult<OrderViewInfo>> ListByCustomerAsync(int customerID, OrderSearchInput input)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            var searchParam = string.IsNullOrWhiteSpace(input.SearchValue) ? "" : $"%{input.SearchValue}%";
+
+            string countSql = @"
+                SELECT COUNT(*)
+                FROM Orders o
+                WHERE o.CustomerID = @CustomerID
+                  AND (@Status = 0 OR o.Status = @Status)
+                  AND (@DateFrom IS NULL OR o.OrderTime >= @DateFrom)
+                  AND (@DateTo IS NULL OR o.OrderTime <= @DateTo)
+                  AND (@SearchValue = N'' OR CAST(o.OrderID AS nvarchar(20)) LIKE @SearchValue)";
+
+            string dataSql = @"
+                SELECT o.*,
+                       ISNULL(c.CustomerName, N'') AS CustomerName,
+                       ISNULL(c.Phone, N'')        AS CustomerPhone,
+                       ISNULL(e.FullName, N'')     AS EmployeeName,
+                       ISNULL((SELECT SUM(od.Quantity * od.SalePrice)
+                               FROM OrderDetails od
+                               WHERE od.OrderID = o.OrderID), 0) AS SumOfPrice
+                FROM Orders o
+                LEFT JOIN Customers c ON o.CustomerID = c.CustomerID
+                LEFT JOIN Employees e ON o.EmployeeID = e.EmployeeID
+                WHERE o.CustomerID = @CustomerID
+                  AND (@Status = 0 OR o.Status = @Status)
+                  AND (@DateFrom IS NULL OR o.OrderTime >= @DateFrom)
+                  AND (@DateTo IS NULL OR o.OrderTime <= @DateTo)
+                  AND (@SearchValue = N'' OR CAST(o.OrderID AS nvarchar(20)) LIKE @SearchValue)
+                ORDER BY o.OrderTime DESC
+                OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
+
+            var param = new
+            {
+                CustomerID = customerID,
+                Status = (int)input.Status,
+                input.DateFrom,
+                input.DateTo,
+                SearchValue = searchParam,
+                Offset = input.Offset,
+                input.PageSize
+            };
+
+            int rowCount = await connection.ExecuteScalarAsync<int>(countSql, param);
+            var dataItems = (await connection.QueryAsync<OrderViewInfo>(dataSql, param)).ToList();
+
+            return new PagedResult<OrderViewInfo>
+            {
+                Page = input.Page,
+                PageSize = input.PageSize,
+                RowCount = rowCount,
+                DataItems = dataItems
+            };
+        }
     }
 }

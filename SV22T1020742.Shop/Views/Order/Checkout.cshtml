@@ -1,0 +1,74 @@
+﻿@model SV22T1020742.Shop.Models.CheckoutInput
+@using SV22T1020742.Shop.AppCodes
+@{
+    ViewData["Title"] = "Đặt mua hàng";
+    var cart = ShoppingCartHelper.GetShoppingCart();
+    decimal sum = cart.Sum(x => x.TotalPrice);
+}
+
+<div class="section-label-wrap">
+    <span class="rule-line"></span>
+    <span class="small-caps-label">Đặt mua hàng</span>
+    <span class="rule-line"></span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="editor-card p-4">
+            <h4 class="editor-title mb-3">Thông tin giao hàng</h4>
+
+            @Html.ValidationSummary(false, "", new { @class = "text-danger mb-3" })
+
+            <form method="post" action="~/Order/Checkout">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="DeliveryProvince" class="form-label"></label>
+                    <select asp-for="DeliveryProvince"
+                            class="form-select"
+                            asp-items="@(await SelectListHelper.Provinces(Model.DeliveryProvince))">
+                    </select>
+                    <span asp-validation-for="DeliveryProvince" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="DeliveryAddress" class="form-label"></label>
+                    <input asp-for="DeliveryAddress" class="form-control" />
+                    <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-shop-primary">Xác nhận đặt hàng</button>
+                    <a href="~/Cart/Index" class="btn btn-shop-outline">Quay lại giỏ hàng</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="editor-card p-4">
+            <div class="small-caps-label mb-2">Tóm tắt</div>
+            <p class="mb-3">Số mặt hàng: <strong>@cart.Count</strong></p>
+
+            <div class="border-top pt-3">
+                @foreach (var item in cart)
+                {
+                    <div class="mb-3 pb-2 border-bottom">
+                        <div class="fw-semibold">@item.ProductName</div>
+                        <div class="text-muted small">
+                            SL: @item.Quantity @item.Unit
+                            <span class="mx-1">•</span>
+                            Đơn giá: @item.SalePrice.ToString("N0") đ
+                        </div>
+                        <div class="text-end fw-semibold">@item.TotalPrice.ToString("N0") đ</div>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between pt-2">
+                <span>Tổng thanh toán</span>
+                <strong class="text-accent fs-5">@sum.ToString("N0") đ</strong>
+            </div>
+        </div>
+    </div>
+</div>

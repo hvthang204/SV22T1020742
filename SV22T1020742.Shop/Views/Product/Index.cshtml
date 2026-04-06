@@ -1,0 +1,93 @@
+﻿@model SV22T1020742.Shop.Models.ProductListModel
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var input = Model.SearchInput;
+}
+
+<div class="section-label-wrap">
+    <span class="rule-line"></span>
+    <span class="small-caps-label">Danh mục sản phẩm</span>
+    <span class="rule-line"></span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="editor-card p-3">
+            <h6 class="editor-title mb-3">Bộ lọc</h6>
+
+            <form id="formSearchProduct"
+                  method="get"
+                  action="~/Product/Search"
+                  data-target="searchResult"
+                  onsubmit="return paginationSearch(event, this, 1)">
+
+                <input type="hidden" name="Page" value="@input.Page" />
+                <input type="hidden" name="PageSize" value="@input.PageSize" />
+
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input class="form-control" name="SearchValue" value="@input.SearchValue" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phân loại</label>
+                    <div class="editor-card p-2">
+                        @foreach (var c in Model.Categories)
+                        {
+                            var isChecked = input.CategoryIDs != null && input.CategoryIDs.Contains(c.CategoryID);
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="CategoryIDs"
+                                       value="@c.CategoryID"
+                                       id="cat_@c.CategoryID"
+                                       @(isChecked ? "checked" : null) />
+                                <label class="form-check-label" for="cat_@c.CategoryID">@c.CategoryName</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Khoảng giá</label>
+                    <div class="d-flex gap-2">
+                        <input class="form-control" name="MinPrice" value="@input.MinPrice" placeholder="Từ" />
+                        <input class="form-control" name="MaxPrice" value="@input.MaxPrice" placeholder="Đến" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Sắp xếp giá</label>
+                    <select class="form-select" name="SortBy">
+                        @if (input.SortBy == "price_asc")
+                        {
+                            <option value="">Mặc định</option>
+                            <option value="price_asc" selected>Thấp đến cao</option>
+                            <option value="price_desc">Cao đến thấp</option>
+                        }
+                        else if (input.SortBy == "price_desc")
+                        {
+                            <option value="">Mặc định</option>
+                            <option value="price_asc">Thấp đến cao</option>
+                            <option value="price_desc" selected>Cao đến thấp</option>
+                        }
+                        else
+                        {
+                            <option value="" selected>Mặc định</option>
+                            <option value="price_asc">Thấp đến cao</option>
+                            <option value="price_desc">Cao đến thấp</option>
+                        }
+                    </select>
+                </div>
+
+                <button class="btn btn-shop-primary w-100">Áp dụng</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div id="searchResult">
+            @await Html.PartialAsync("SearchResult", Model)
+        </div>
+    </div>
+</div>

@@ -1,0 +1,39 @@
+﻿@model SV22T1020742.Shop.Models.ProductDetailModel
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    var p = Model.Product!;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="row">
+    <div class="col-md-5">
+        <img class="img-fluid rounded border"
+             src="~/images/products/@(string.IsNullOrWhiteSpace(p.Photo) ? "nophoto.png" : p.Photo)" />
+    </div>
+    <div class="col-md-7">
+        <h4>@p.ProductName</h4>
+        <h5 class="text-danger">@p.Price.ToString("N0") đ</h5>
+        <p>@p.ProductDescription</p>
+
+        <form method="post" action="~/Cart/AddItem" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" value="@p.ProductID" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <input type="number" name="quantity" value="1" min="1" class="form-control" style="width:120px" />
+            <button class="btn btn-success">Thêm vào giỏ</button>
+        </form>
+    </div>
+</div>
+
+@if (Model.Attributes.Any())
+{
+    <div class="card mt-3">
+        <div class="card-header">Thuộc tính</div>
+        <ul class="list-group list-group-flush">
+            @foreach (var a in Model.Attributes)
+            {
+                <li class="list-group-item"><strong>@a.AttributeName:</strong> @a.AttributeValue</li>
+            }
+        </ul>
+    </div>
+}

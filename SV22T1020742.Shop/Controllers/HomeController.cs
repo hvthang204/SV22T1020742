@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using SV22T1020742.BusinessLayers;
+using SV22T1020742.Models.Catalog;
 using SV22T1020742.Shop.Models;
 using System.Diagnostics;
 
@@ -13,9 +15,30 @@ namespace SV22T1020742.Shop.Controllers
             _logger = logger;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var input = new ProductSearchInput
+            {
+                Page = 1,
+                PageSize = 8,
+                SearchValue = "",
+                CategoryID = 0,
+                SupplierID = 0,
+                MinPrice = 0,
+                MaxPrice = 0
+            };
+
+            var result = await CatalogDataService.ListProductsAsync(input);
+
+            var model = new HomeViewModel
+            {
+                FeaturedProducts = result.DataItems
+                                         .Where(p => p.IsSelling)
+                                         .Take(8)
+                                         .ToList()
+            };
+
+            return View(model);
         }
 
         public IActionResult Privacy()

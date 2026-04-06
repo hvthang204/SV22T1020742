@@ -1,0 +1,136 @@
+﻿@model SV22T1020742.Shop.Models.OrderDetailPageModel
+@using SV22T1020742.Models.Sales
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    var order = Model.Order;
+    var allowCancel = order != null && order.Status == OrderStatusEnum.New;
+    decimal sum = 0;
+
+    var statusClass = "bg-secondary";
+    var statusText = "Không xác định";
+
+    if (order != null)
+    {
+        switch (order.Status)
+        {
+            case OrderStatusEnum.New:
+                statusClass = "bg-warning text-dark";
+                statusText = "Mới tạo";
+                break;
+            case OrderStatusEnum.Accepted:
+                statusClass = "bg-primary";
+                statusText = "Đang chuẩn bị";
+                break;
+            case OrderStatusEnum.Shipping:
+                statusClass = "bg-info text-dark";
+                statusText = "Đang giao";
+                break;
+            case OrderStatusEnum.Completed:
+                statusClass = "bg-success";
+                statusText = "Hoàn tất";
+                break;
+            case OrderStatusEnum.Cancelled:
+                if (order.ShippedTime.HasValue)
+                {
+                    statusClass = "bg-danger";
+                    statusText = "Giao hàng thất bại";
+                }
+                else
+                {
+                    statusClass = "bg-secondary";
+                    statusText = "Đã hủy";
+                }
+                break;
+            case OrderStatusEnum.Rejected:
+                statusClass = "bg-danger";
+                statusText = "Bị từ chối";
+                break;
+        }
+    }
+}
+
+@if (order == null)
+{
+    <div class="alert alert-danger">Không tìm thấy đơn hàng.</div>
+    return;
+}
+
+<div class="section-label-wrap">
+    <span class="rule-line"></span>
+    <span class="small-caps-label">Chi tiết đơn hàng #@order.OrderID</span>
+    <span class="rule-line"></span>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="editor-card p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Trạng thái đơn hàng:</strong>
+            <span class="badge @statusClass ms-1">@statusText</span>
+        </div>
+    </div>
+</div>
+
+<div class="editor-card p-3 mb-3">
+    <div class="row">
+        <div class="col-md-4"><strong>Ngày đặt:</strong> @order.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+        <div class="col-md-4"><strong>Tỉnh/Thành:</strong> @order.DeliveryProvince</div>
+        <div class="col-md-4"><strong>Địa chỉ giao:</strong> @order.DeliveryAddress</div>
+    </div>
+</div>
+
+<div class="editor-card p-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Tên hàng</th>
+                    <th>ĐVT</th>
+                    <th class="text-center">SL</th>
+                    <th class="text-end">Giá</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Details)
+                {
+                    sum += item.TotalPrice;
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.Unit</td>
+                        <td class="text-center">@item.Quantity</td>
+                        <td class="text-end">@item.SalePrice.ToString("N0")</td>
+                        <td class="text-end text-accent fw-semibold">@item.TotalPrice.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="4" class="text-end">Tổng cộng</th>
+                    <th class="text-end text-accent fs-6">@sum.ToString("N0")</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mt-3">
+    <a href="~/Order/History" class="btn btn-shop-outline">Quay lại lịch sử</a>
+
+    @if (allowCancel)
+    {
+        <form method="post" action="~/Order/Cancel/@order.OrderID">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@order.OrderID" />
+            <button type="submit" class="btn btn-outline-danger">Hủy đơn hàng</button>
+        </form>
+    }
+</div>
