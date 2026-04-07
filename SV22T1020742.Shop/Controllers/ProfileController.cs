@@ -24,7 +24,6 @@ namespace SV22T1020742.Shop.Controllers
             {
                 CustomerID = customer.CustomerID,
                 CustomerName = customer.CustomerName,
-                ContactName = customer.ContactName,
                 Province = customer.Province ?? "",
                 Address = customer.Address ?? "",
                 Phone = customer.Phone ?? "",
@@ -64,7 +63,6 @@ namespace SV22T1020742.Shop.Controllers
                 return RedirectToAction("Login", "Account");
 
             customer.CustomerName = input.CustomerName.Trim();
-            customer.ContactName = input.ContactName.Trim();
             customer.Province = input.Province.Trim();
             customer.Address = input.Address.Trim();
             customer.Phone = input.Phone.Trim();

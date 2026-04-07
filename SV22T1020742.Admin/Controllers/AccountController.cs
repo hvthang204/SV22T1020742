@@ -1,55 +1,63 @@
-﻿using Azure.Identity;
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Formatters;
 using SV22T1020742.BusinessLayers;
 using SV22T1020742.Models.Security;
-using System.Threading.Tasks;
 
 namespace SV22T1020742.Admin.Controllers
 {
     /// <summary>
     /// Các chức năng liên quan đến tài khoản
     /// </summary>
-    
+    [Authorize]
     public class AccountController : Controller
     {
         /// <summary>
         /// Thay đổi mật khẩu admin
         /// </summary>
-        /// <returns></returns>
+        [HttpGet]
         public IActionResult ChangePassword()
         {
+            ViewBag.Title = "Thay đổi mật khẩu";
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword(string oldPassword,string newPassword, string confirmPassword)
+        public async Task<IActionResult> ChangePassword(string oldPassword, string newPassword, string confirmPassword)
         {
-            var userData = User.GetUserData();
-            if (userData == null || string.IsNullOrWhiteSpace(userData.UserName))
-                return RedirectToAction("Login");
-            var oldHash = CryptHelper.HashMD5(oldPassword);
-            var userAccount = await SecurityDataService.EmployeeAuthorizeAsync(userData.UserName, oldHash);
+            ViewBag.Title = "Thay đổi mật khẩu";
 
-            if (userAccount == null)
-            {
-                ModelState.AddModelError(string.Empty, "Mật khẩu cũ không đúng.");
+            if (string.IsNullOrWhiteSpace(oldPassword))
+                ModelState.AddModelError(nameof(oldPassword), "Vui lòng nhập mật khẩu cũ.");
+
+            if (string.IsNullOrWhiteSpace(newPassword))
+                ModelState.AddModelError(nameof(newPassword), "Vui lòng nhập mật khẩu mới.");
+
+            if (string.IsNullOrWhiteSpace(confirmPassword))
+                ModelState.AddModelError(nameof(confirmPassword), "Vui lòng nhập xác nhận mật khẩu.");
+
+            if (!ModelState.IsValid)
                 return View();
-            }
-            if (string.IsNullOrWhiteSpace(oldPassword) || string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
-            {
-                ModelState.AddModelError(string.Empty, "Vui lòng nhập đầy đủ mật khẩu cũ và mật khẩu mới.");
-                return View();
-            }
+
             if (newPassword != confirmPassword)
             {
-                ModelState.AddModelError(string.Empty, "Mật khẩu xác nhận không khớp.");
+                ModelState.AddModelError(nameof(confirmPassword), "Mật khẩu xác nhận không khớp.");
                 return View();
             }
-            
+
+            var userData = User.GetUserData();
+            if (userData == null || string.IsNullOrWhiteSpace(userData.UserName))
+                return RedirectToAction(nameof(Login));
+
+            var oldHash = CryptHelper.HashMD5(oldPassword);
+            var userAccount = await SecurityDataService.EmployeeAuthorizeAsync(userData.UserName, oldHash);
+            if (userAccount == null)
+            {
+                ModelState.AddModelError(nameof(oldPassword), "Mật khẩu cũ không đúng.");
+                return View();
+            }
 
             var newHash = CryptHelper.HashMD5(newPassword);
             var success = await SecurityDataService.ChangeEmployeePasswordAsync(userData.UserName, newHash);
@@ -60,26 +68,25 @@ namespace SV22T1020742.Admin.Controllers
                 return View();
             }
 
-            ViewBag.SuccessMessage = "Đổi mật khẩu thành công";
-            return View();
+            TempData["SuccessMessage"] = "Đổi mật khẩu thành công.";
+            return RedirectToAction(nameof(ChangePassword));
         }
+
         /// <summary>
         /// Giao diện đăng nhập
         /// </summary>
-        /// <returns></returns>
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Login()
         {
             return View();
         }
+
         /// <summary>
         /// Xử lý đăng nhập
         /// </summary>
-        /// <param name="username"></param>
-        /// <param name="password"></param>
-        /// <returns></returns>
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> Login(string username, string password)
         {
             ViewBag.Username = username;
@@ -88,15 +95,15 @@ namespace SV22T1020742.Admin.Controllers
                 ModelState.AddModelError("Error", "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.");
                 return View();
             }
+
             password = CryptHelper.HashMD5(password);
-            // Kiểm tra đăng nhập với username và password đã được mã hóa (hash)
             var userAccount = await SecurityDataService.EmployeeAuthorizeAsync(username, password);
             if (userAccount == null)
             {
                 ModelState.AddModelError("Error", "Đăng nhập thất bại");
                 return View();
             }
-            // Dữ liệu sẽ dùng để ghi vào giấy  chứng nhận (principal)
+
             var userData = new WebUserData()
             {
                 UserId = userAccount.UserId,
@@ -106,25 +113,25 @@ namespace SV22T1020742.Admin.Controllers
                 Photo = userAccount.Photo,
                 Roles = userAccount.RoleNames.Split(',').ToList()
             };
-            // Thiết lập phiên đăng nhập nhập (Cấp giấy chứng nhận)
+
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 userData.CreatePrincipal());
+
             return RedirectToAction("Index", "Home");
         }
 
         /// <summary>
         /// Đăng xuất khỏi hệ thống quản trị
         /// </summary>
-        /// <returns></returns>
-        ///
         public async Task<IActionResult> Logout()
-
         {
             HttpContext.Session.Clear();
             await HttpContext.SignOutAsync();
-            return RedirectToAction("Login");
+            return RedirectToAction(nameof(Login));
         }
+
+        [AllowAnonymous]
         public IActionResult AccessDenied()
         {
             return View();

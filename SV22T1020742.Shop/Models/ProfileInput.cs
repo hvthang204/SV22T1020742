@@ -10,10 +10,6 @@ namespace SV22T1020742.Shop.Models
         [Required(ErrorMessage = "Vui lòng nhập họ và tên")]
         public string CustomerName { get; set; } = "";
 
-        [Display(Name = "Tên giao dịch")]
-        [Required(ErrorMessage = "Vui lòng nhập tên giao dịch")]
-        public string ContactName { get; set; } = "";
-
         [Display(Name = "Tỉnh/Thành")]
         [Required(ErrorMessage = "Vui lòng nhập tỉnh/thành")]
         public string Province { get; set; } = "";

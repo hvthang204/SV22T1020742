@@ -9,6 +9,21 @@
     </a>
 }
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 <div class="card mb-3">
     <div class="card-body">
         <form id="formSearch"
@@ -19,22 +34,30 @@
             <div class="row g-2">
                 <div class="col-md-3">
                     <label class="form-label">Loại hàng</label>
-                    <select class="form-select" asp-for="CategoryID" asp-items="@(await SelectListHelper.Categories())"></select>
+                    <select class="form-select"
+                            asp-for="CategoryID"
+                            asp-items="@(await SelectListHelper.Categories())"
+                            onchange="paginationSearch(event, document.getElementById('formSearch'), 1)">
+                    </select>
                 </div>
 
                 <div class="col-md-3">
                     <label class="form-label">Nhà cung cấp</label>
-                    <select class="form-select" asp-for="SupplierID" asp-items="@(await SelectListHelper.Suppliers())"></select>
+                    <select class="form-select"
+                            asp-for="SupplierID"
+                            asp-items="@(await SelectListHelper.Suppliers())"
+                            onchange="paginationSearch(event, document.getElementById('formSearch'), 1)">
+                    </select>
                 </div>
 
                 <div class="col-md-2">
                     <label class="form-label">Giá từ</label>
-                    <input type="number" asp-for="MinPrice" class="form-control" min="0" step="1000" />
+                    <input type="number" asp-for="MinPrice" class="form-control" min="0" step="1000" onchange="paginationSearch(event, document.getElementById('formSearch'), 1)" />
                 </div>
 
                 <div class="col-md-2">
                     <label class="form-label">đến</label>
-                    <input type="number" asp-for="MaxPrice" class="form-control" min="0" step="1000" />
+                    <input type="number" asp-for="MaxPrice" class="form-control" min="0" step="1000" onchange="paginationSearch(event, document.getElementById('formSearch'), 1)" />
                 </div>
 
                 <div class="col-md-2">

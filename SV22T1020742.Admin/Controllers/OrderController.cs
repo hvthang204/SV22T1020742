@@ -212,9 +212,25 @@ namespace SV22T1020742.Admin.Controllers
             if (confirm)
             {
                 if (id == 0)
-                    ShoppingCartHelper.RemoveItemFromCart(productId);
+                {
+                    var item = ShoppingCartHelper.GetCartItem(productId);
+                    if (item == null)
+                    {
+                        TempData["CartErrorMessage"] = "Không tìm thấy mặt hàng trong giỏ hàng.";
+                    }
+                    else
+                    {
+                        ShoppingCartHelper.RemoveItemFromCart(productId);
+                        TempData["CartSuccessMessage"] = "Đã xóa mặt hàng khỏi giỏ hàng.";
+                    }
+                }
                 else
-                    await SalesDataService.DeleteDetailAsync(id, productId);
+                {
+                    var ok = await SalesDataService.DeleteDetailAsync(id, productId);
+                    TempData[ok ? "SuccessMessage" : "ErrorMessage"] = ok
+                        ? "Đã xóa mặt hàng khỏi đơn hàng."
+                        : "Không thể xóa mặt hàng khỏi đơn hàng.";
+                }
             }
 
             if (id == 0)
@@ -232,8 +248,21 @@ namespace SV22T1020742.Admin.Controllers
         [HttpPost]
         public IActionResult ClearCart(bool confirm = false)
         {
-            if (confirm)
-                ShoppingCartHelper.ClearCart();
+            if (!confirm)
+            {
+                TempData["CartErrorMessage"] = "Chưa xác nhận xóa giỏ hàng.";
+                return RedirectToAction(nameof(Create));
+            }
+
+            var itemCount = ShoppingCartHelper.GetShoppingCart().Count;
+            if (itemCount == 0)
+            {
+                TempData["CartErrorMessage"] = "Giỏ hàng đang trống.";
+                return RedirectToAction(nameof(Create));
+            }
+
+            ShoppingCartHelper.ClearCart();
+            TempData["CartSuccessMessage"] = $"Đã xóa {itemCount} mặt hàng khỏi giỏ hàng.";
 
             return RedirectToAction(nameof(Create));
         }

@@ -57,7 +57,18 @@ namespace SV22T1020742.Shop.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult RemoveItem(int productId)
         {
+            var item = ShoppingCartHelper.GetCartItem(productId);
+            if (item == null)
+            {
+                TempData["CartMessage"] = "Không tìm thấy sản phẩm trong giỏ hàng.";
+                TempData["CartMessageType"] = "warning";
+                return RedirectToAction(nameof(Index));
+            }
+
             ShoppingCartHelper.RemoveItemFromCart(productId);
+            TempData["CartMessage"] = $"Đã xóa \"{item.ProductName}\" khỏi giỏ hàng.";
+            TempData["CartMessageType"] = "success";
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -65,7 +76,18 @@ namespace SV22T1020742.Shop.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Clear()
         {
+            var itemCount = ShoppingCartHelper.GetShoppingCart().Count;
+            if (itemCount == 0)
+            {
+                TempData["CartMessage"] = "Giỏ hàng đang trống.";
+                TempData["CartMessageType"] = "warning";
+                return RedirectToAction(nameof(Index));
+            }
+
             ShoppingCartHelper.ClearCart();
+            TempData["CartMessage"] = $"Đã xóa toàn bộ {itemCount} sản phẩm trong giỏ hàng.";
+            TempData["CartMessageType"] = "success";
+
             return RedirectToAction(nameof(Index));
         }
     }

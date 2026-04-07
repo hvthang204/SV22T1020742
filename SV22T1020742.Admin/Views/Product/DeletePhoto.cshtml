@@ -1,0 +1,41 @@
+﻿@model SV22T1020742.Models.Catalog.ProductPhoto
+@{
+    ViewBag.Title = "Xóa hình ảnh";
+}
+@section PageToolBar {
+    <button type="submit" form="formDeletePhoto" class="btn btn-danger">
+        <i class="bi bi-trash"></i>
+        Xóa ảnh
+    </button>
+    <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="card card-danger card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Xác nhận xóa ảnh</h5>
+    </div>
+    <div class="card-body">
+        <form id="formDeletePhoto" method="post" action="~/Product/DeletePhoto/@Model.ProductID?photoId=@Model.PhotoID">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ProductID" />
+            <input type="hidden" name="photoId" value="@Model.PhotoID" />
+            <input type="hidden" name="confirm" value="true" />
+
+            <div class="mb-3">
+                <img src="~/images/products/@(string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                     class="img-thumbnail"
+                     style="max-height:180px;" />
+            </div>
+
+            <p>Bạn có chắc chắn muốn xóa ảnh này?</p>
+            <ul class="mb-0">
+                <li><strong>Mô tả:</strong> @Model.Description</li>
+                <li><strong>Thứ tự:</strong> @Model.DisplayOrder</li>
+                <li><strong>Hiển thị:</strong> @(Model.IsHidden ? "Ẩn" : "Hiện")</li>
+            </ul>
+        </form>
+    </div>
+</div>

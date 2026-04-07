@@ -13,6 +13,8 @@
     var canFinish = order != null && order.Status == OrderStatusEnum.Shipping;
     var canEditDetails = order != null && order.Status == OrderStatusEnum.New;
 
+    var canProcessOrder = canAccept || canShip || canFinish || canCancel || canReject;
+
     string statusClass = "alert-secondary";
     string statusIcon = "bi-info-circle-fill";
     string statusText = "Không xác định";
@@ -69,38 +71,41 @@
 }
 
 @section PageToolBar {
-    <div class="btn-group">
-        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
-            <i class="bi bi-gear me-1"></i>
-            Xử lý đơn hàng
-        </button>
-        <ul class="dropdown-menu">
-            @if (canAccept)
-            {
-                <li><a class="dropdown-item open-modal" href="~/Order/Accept/@order.OrderID">Duyệt đơn hàng</a></li>
-            }
-            @if (canShip)
-            {
-                <li><a class="dropdown-item open-modal" href="~/Order/Shipping/@order.OrderID">Chuyển giao hàng</a></li>
-            }
-            @if (canFinish)
-            {
-                <li><a class="dropdown-item open-modal" href="~/Order/Finish/@order.OrderID">Hoàn tất đơn hàng</a></li>
-            }
-            @if (canCancel || canReject)
-            {
-                <li><hr class="dropdown-divider"></li>
-            }
-            @if (canCancel)
-            {
-                <li><a class="dropdown-item text-danger open-modal" href="~/Order/Cancel/@order.OrderID">Hủy đơn hàng</a></li>
-            }
-            @if (canReject)
-            {
-                <li><a class="dropdown-item text-danger open-modal" href="~/Order/Reject/@order.OrderID">Từ chối đơn hàng</a></li>
-            }
-        </ul>
-    </div>
+    @if (canProcessOrder)
+    {
+        <div class="btn-group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-gear me-1"></i>
+                Xử lý đơn hàng
+            </button>
+            <ul class="dropdown-menu">
+                @if (canAccept)
+                {
+                    <li><a class="dropdown-item open-modal" href="~/Order/Accept/@order.OrderID">Duyệt đơn hàng</a></li>
+                }
+                @if (canShip)
+                {
+                    <li><a class="dropdown-item open-modal" href="~/Order/Shipping/@order.OrderID">Chuyển giao hàng</a></li>
+                }
+                @if (canFinish)
+                {
+                    <li><a class="dropdown-item open-modal" href="~/Order/Finish/@order.OrderID">Hoàn tất đơn hàng</a></li>
+                }
+                @if (canCancel || canReject)
+                {
+                    <li><hr class="dropdown-divider"></li>
+                }
+                @if (canCancel)
+                {
+                    <li><a class="dropdown-item text-danger open-modal" href="~/Order/Cancel/@order.OrderID">Hủy đơn hàng</a></li>
+                }
+                @if (canReject)
+                {
+                    <li><a class="dropdown-item text-danger open-modal" href="~/Order/Reject/@order.OrderID">Từ chối đơn hàng</a></li>
+                }
+            </ul>
+        </div>
+    }
 
     <a href="~/Order/Delete/@order.OrderID" class="btn btn-danger ms-1 open-modal">
         <i class="bi bi-trash"></i>

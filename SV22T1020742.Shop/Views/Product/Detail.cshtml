@@ -3,37 +3,85 @@
     ViewData["Title"] = "Chi tiết sản phẩm";
     var p = Model.Product!;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var mainPhoto = string.IsNullOrWhiteSpace(p.Photo) ? "nophoto.png" : p.Photo;
+    var visiblePhotos = Model.Photos
+        .Where(x => !x.IsHidden)
+        .OrderBy(x => x.DisplayOrder)
+        .ToList();
 }
 
-<div class="row">
-    <div class="col-md-5">
-        <img class="img-fluid rounded border"
-             src="~/images/products/@(string.IsNullOrWhiteSpace(p.Photo) ? "nophoto.png" : p.Photo)" />
-    </div>
-    <div class="col-md-7">
-        <h4>@p.ProductName</h4>
-        <h5 class="text-danger">@p.Price.ToString("N0") đ</h5>
-        <p>@p.ProductDescription</p>
+<div class="editor-card p-3 p-lg-4 product-detail-wrap">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="product-detail-image-wrap">
+                <img class="product-detail-image"
+                     src="~/images/products/@mainPhoto"
+                     alt="@p.ProductName" />
+            </div>
 
-        <form method="post" action="~/Cart/AddItem" class="d-flex gap-2">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="productId" value="@p.ProductID" />
-            <input type="hidden" name="returnUrl" value="@returnUrl" />
-            <input type="number" name="quantity" value="1" min="1" class="form-control" style="width:120px" />
-            <button class="btn btn-success">Thêm vào giỏ</button>
-        </form>
+            @if (visiblePhotos.Any())
+            {
+                <div class="row g-2 mt-2">
+                    @foreach (var photo in visiblePhotos.Take(4))
+                    {
+                        <div class="col-3">
+                            <img class="product-detail-thumb"
+                                 src="~/images/products/@photo.Photo"
+                                 alt="@p.ProductName" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-7">
+            <div class="small-caps-label mb-2">Chi tiết sản phẩm</div>
+            <h1 class="editor-title product-detail-title">@p.ProductName</h1>
+
+            <div class="text-accent fw-semibold product-detail-price mb-3">
+                @p.Price.ToString("N0") đ
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(p.ProductDescription))
+            {
+                <p class="text-muted mb-4">@p.ProductDescription</p>
+            }
+
+            <form method="post" action="~/Cart/AddItem" class="d-flex flex-wrap align-items-center gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@p.ProductID" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                <input type="number"
+                       name="quantity"
+                       value="1"
+                       min="1"
+                       class="form-control product-detail-qty" />
+
+                <button type="submit" class="btn btn-shop-primary px-4">
+                    Thêm vào giỏ
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 
 @if (Model.Attributes.Any())
 {
-    <div class="card mt-3">
-        <div class="card-header">Thuộc tính</div>
-        <ul class="list-group list-group-flush">
-            @foreach (var a in Model.Attributes)
-            {
-                <li class="list-group-item"><strong>@a.AttributeName:</strong> @a.AttributeValue</li>
-            }
-        </ul>
+    <div class="editor-card mt-4">
+        <div class="p-3 border-bottom">
+            <div class="small-caps-label">Thông số sản phẩm</div>
+        </div>
+        <div class="p-3">
+            <ul class="list-unstyled mb-0 product-attr-list">
+                @foreach (var a in Model.Attributes.OrderBy(x => x.DisplayOrder))
+                {
+                    <li class="d-flex flex-wrap gap-2 py-2 border-bottom">
+                        <span class="fw-semibold">@a.AttributeName:</span>
+                        <span class="text-muted">@a.AttributeValue</span>
+                    </li>
+                }
+            </ul>
+        </div>
     </div>
 }

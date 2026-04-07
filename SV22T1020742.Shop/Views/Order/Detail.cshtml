@@ -3,56 +3,58 @@
 @{
     ViewData["Title"] = "Chi tiết đơn hàng";
     var order = Model.Order;
-    var allowCancel = order != null && order.Status == OrderStatusEnum.New;
     decimal sum = 0;
+
+    if (order == null)
+    {
+        <div class="alert alert-danger">Không tìm thấy đơn hàng.</div>
+        return;
+    }
+
+    var allowCancel = order.Status == OrderStatusEnum.New;
+    var isDeliveryFailed = order.Status == OrderStatusEnum.Cancelled && order.ShippedTime.HasValue;
+    var showShippingInfo = order.Status == OrderStatusEnum.Shipping
+                           || order.Status == OrderStatusEnum.Completed
+                           || isDeliveryFailed;
 
     var statusClass = "bg-secondary";
     var statusText = "Không xác định";
 
-    if (order != null)
+    switch (order.Status)
     {
-        switch (order.Status)
-        {
-            case OrderStatusEnum.New:
-                statusClass = "bg-warning text-dark";
-                statusText = "Mới tạo";
-                break;
-            case OrderStatusEnum.Accepted:
-                statusClass = "bg-primary";
-                statusText = "Đang chuẩn bị";
-                break;
-            case OrderStatusEnum.Shipping:
-                statusClass = "bg-info text-dark";
-                statusText = "Đang giao";
-                break;
-            case OrderStatusEnum.Completed:
-                statusClass = "bg-success";
-                statusText = "Hoàn tất";
-                break;
-            case OrderStatusEnum.Cancelled:
-                if (order.ShippedTime.HasValue)
-                {
-                    statusClass = "bg-danger";
-                    statusText = "Giao hàng thất bại";
-                }
-                else
-                {
-                    statusClass = "bg-secondary";
-                    statusText = "Đã hủy";
-                }
-                break;
-            case OrderStatusEnum.Rejected:
+        case OrderStatusEnum.New:
+            statusClass = "bg-warning text-dark";
+            statusText = "Mới tạo";
+            break;
+        case OrderStatusEnum.Accepted:
+            statusClass = "bg-primary";
+            statusText = "Đang chuẩn bị";
+            break;
+        case OrderStatusEnum.Shipping:
+            statusClass = "bg-info text-dark";
+            statusText = "Đang giao";
+            break;
+        case OrderStatusEnum.Completed:
+            statusClass = "bg-success";
+            statusText = "Hoàn tất";
+            break;
+        case OrderStatusEnum.Cancelled:
+            if (isDeliveryFailed)
+            {
                 statusClass = "bg-danger";
-                statusText = "Bị từ chối";
-                break;
-        }
+                statusText = "Giao hàng thất bại";
+            }
+            else
+            {
+                statusClass = "bg-secondary";
+                statusText = "Đã hủy";
+            }
+            break;
+        case OrderStatusEnum.Rejected:
+            statusClass = "bg-danger";
+            statusText = "Bị từ chối";
+            break;
     }
-}
-
-@if (order == null)
-{
-    <div class="alert alert-danger">Không tìm thấy đơn hàng.</div>
-    return;
 }
 
 <div class="section-label-wrap">
@@ -79,12 +81,94 @@
     </div>
 </div>
 
+@if (showShippingInfo)
+{
+    <div class="editor-card p-3 mb-3">
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Đơn vị giao hàng:</strong>
+                @(string.IsNullOrWhiteSpace(order.ShipperName) ? "Đang cập nhật" : order.ShipperName)
+            </div>
+            <div class="col-md-6">
+                <strong>Số điện thoại:</strong>
+                @(string.IsNullOrWhiteSpace(order.ShipperPhone) ? "Đang cập nhật" : order.ShipperPhone)
+            </div>
+        </div>
+    </div>
+}
+
 <div class="editor-card p-3 mb-3">
     <div class="row">
-        <div class="col-md-4"><strong>Ngày đặt:</strong> @order.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
-        <div class="col-md-4"><strong>Tỉnh/Thành:</strong> @order.DeliveryProvince</div>
-        <div class="col-md-4"><strong>Địa chỉ giao:</strong> @order.DeliveryAddress</div>
+        <div class="col-md-4">
+            <strong>Thời gian đặt hàng:</strong> @order.OrderTime.ToString("dd/MM/yyyy HH:mm")
+        </div>
+        <div class="col-md-4">
+            <strong>Tỉnh/Thành:</strong> @order.DeliveryProvince
+        </div>
+        <div class="col-md-4">
+            <strong>Địa chỉ giao:</strong> @order.DeliveryAddress
+        </div>
     </div>
+
+    @if (order.Status == OrderStatusEnum.Accepted)
+    {
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <strong>Thời gian bắt đầu chuẩn bị:</strong>
+                @(order.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang cập nhật")
+            </div>
+        </div>
+    }
+
+    @if (order.Status == OrderStatusEnum.Shipping)
+    {
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <strong>Thời gian bắt đầu giao:</strong>
+                @(order.ShippedTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang cập nhật")
+            </div>
+        </div>
+    }
+
+    @if (order.Status == OrderStatusEnum.Completed)
+    {
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <strong>Thời gian hoàn tất:</strong>
+                @(order.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang cập nhật")
+            </div>
+        </div>
+    }
+
+    @if (order.Status == OrderStatusEnum.Cancelled && !isDeliveryFailed)
+    {
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <strong>Thời gian hủy:</strong>
+                @(order.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang cập nhật")
+            </div>
+        </div>
+    }
+
+    @if (isDeliveryFailed)
+    {
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <strong>Thời gian giao thất bại:</strong>
+                @(order.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang cập nhật")
+            </div>
+        </div>
+    }
+
+    @if (order.Status == OrderStatusEnum.Rejected)
+    {
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <strong>Thời gian từ chối:</strong>
+                @(order.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang cập nhật")
+            </div>
+        </div>
+    }
 </div>
 
 <div class="editor-card p-3">

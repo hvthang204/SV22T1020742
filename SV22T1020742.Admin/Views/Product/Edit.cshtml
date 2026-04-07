@@ -16,6 +16,16 @@
 <div class="row justify-content-center">
     <div class="col-12">
         @Html.ValidationMessage("Error", null, new { @class = "text-danger" })
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
         <div class="card card-primary card-outline">
             <div class="card-header">
                 <h5 class="card-title mb-0">
@@ -26,6 +36,7 @@
 
             <div class="card-body">
                 <form id="formEdit" method="post" enctype="multipart/form-data" action="~/Product/SaveData">
+                    @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="ProductID" />
                     <input type="hidden" asp-for="Photo" />
 
@@ -106,9 +117,14 @@
     </div>
 </div>
 
-@{
-    //if (Model.ProductId > 0) {
-    await Html.RenderPartialAsync("ListPhotos");
-    await Html.RenderPartialAsync("ListAttributes");
-    // }
+@if (Model.ProductID > 0)
+{
+    await Html.RenderPartialAsync("ListPhotos", Model);
+    await Html.RenderPartialAsync("ListAttributes", Model);
+}
+else
+{
+    <div class="alert alert-info mt-4 mb-0">
+        Hãy lưu mặt hàng trước, sau đó bạn có thể thêm thuộc tính và thư viện ảnh.
+    </div>
 }

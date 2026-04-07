@@ -22,8 +22,9 @@ namespace SV22T1020742.Shop.Controllers
             }
             else
             {
-                searchInput = ApplicationContext.GetSessionData<ProductSearchInput>(PRODUCT_SEARCH_INPUT)
-                              ?? GetDefaultSearchInput();
+                searchInput = NormalizeInput(
+                    ApplicationContext.GetSessionData<ProductSearchInput>(PRODUCT_SEARCH_INPUT)
+                    ?? GetDefaultSearchInput());
             }
 
             var result = await CatalogDataService.ListProductsAsync(searchInput);
@@ -88,8 +89,7 @@ namespace SV22T1020742.Shop.Controllers
                 CategoryIDs = new List<int>(),
                 SupplierID = 0,
                 MinPrice = 0,
-                MaxPrice = 0,
-                SortBy = ""
+                MaxPrice = 0
             };
         }
 
@@ -99,10 +99,6 @@ namespace SV22T1020742.Shop.Controllers
             if (input.PageSize <= 0) input.PageSize = 12;
             if (input.MinPrice < 0) input.MinPrice = 0;
             if (input.MaxPrice < 0) input.MaxPrice = 0;
-
-            input.SortBy = (input.SortBy ?? "").Trim().ToLower();
-            if (input.SortBy != "price_asc" && input.SortBy != "price_desc")
-                input.SortBy = "";
 
             if ((input.CategoryIDs == null || input.CategoryIDs.Count == 0) && input.CategoryID > 0)
                 input.CategoryIDs = new List<int> { input.CategoryID };

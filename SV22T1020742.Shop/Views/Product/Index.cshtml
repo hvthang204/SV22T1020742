@@ -56,30 +56,6 @@
                     </div>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Sắp xếp giá</label>
-                    <select class="form-select" name="SortBy">
-                        @if (input.SortBy == "price_asc")
-                        {
-                            <option value="">Mặc định</option>
-                            <option value="price_asc" selected>Thấp đến cao</option>
-                            <option value="price_desc">Cao đến thấp</option>
-                        }
-                        else if (input.SortBy == "price_desc")
-                        {
-                            <option value="">Mặc định</option>
-                            <option value="price_asc">Thấp đến cao</option>
-                            <option value="price_desc" selected>Cao đến thấp</option>
-                        }
-                        else
-                        {
-                            <option value="" selected>Mặc định</option>
-                            <option value="price_asc">Thấp đến cao</option>
-                            <option value="price_desc">Cao đến thấp</option>
-                        }
-                    </select>
-                </div>
-
                 <button class="btn btn-shop-primary w-100">Áp dụng</button>
             </form>
         </div>

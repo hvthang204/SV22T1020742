@@ -34,7 +34,7 @@ namespace SV22T1020742.DataLayers.SQLServer
 
             bool hasCategoryFilter = categoryIds.Length > 0;
             if (!hasCategoryFilter)
-                categoryIds = new[] { 0 }; // tránh IN () rỗng
+                categoryIds = new[] { 0 };
 
             string countSql = @"
                 SELECT COUNT(*) FROM Products
@@ -51,10 +51,7 @@ namespace SV22T1020742.DataLayers.SQLServer
                   AND (@SupplierID = 0  OR SupplierID = @SupplierID)
                   AND (@MinPrice = 0    OR Price >= @MinPrice)
                   AND (@MaxPrice = 0    OR Price <= @MaxPrice)
-                ORDER BY
-                    CASE WHEN @SortBy = N'price_asc'  THEN Price END ASC,
-                    CASE WHEN @SortBy = N'price_desc' THEN Price END DESC,
-                    ProductName ASC
+                ORDER BY ProductName ASC
                 OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
 
             var param = new
@@ -65,7 +62,6 @@ namespace SV22T1020742.DataLayers.SQLServer
                 input.SupplierID,
                 input.MinPrice,
                 input.MaxPrice,
-                SortBy = input.SortBy ?? "",
                 Offset = input.Offset,
                 input.PageSize
             };

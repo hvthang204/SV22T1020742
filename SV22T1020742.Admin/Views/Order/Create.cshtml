@@ -42,6 +42,16 @@
 
     <div class="col-8">
         <div class="row">
+            <div class="col-12">
+                @if (TempData["CartErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger mb-2">@TempData["CartErrorMessage"]</div>
+                }
+                @if (TempData["CartSuccessMessage"] != null)
+                {
+                    <div class="alert alert-success mb-2">@TempData["CartSuccessMessage"]</div>
+                }
+            </div>
             <div class="col-12" id="cart"></div>
         </div>
 

@@ -34,7 +34,7 @@ namespace SV22T1020742.Shop.Controllers
 
             if (userAccount == null)
             {
-                ModelState.AddModelError(string.Empty, "Đăng nhập thất bại.");
+                ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.");
                 return View(input);
             }
 
@@ -92,7 +92,7 @@ namespace SV22T1020742.Shop.Controllers
             {
                 CustomerName = input.CustomerName.Trim(),
                 ContactName = input.CustomerName.Trim(),
-                Province = defaultProvince, // gán tạm để không vi phạm FK
+                Province = defaultProvince,
                 Address = "",
                 Phone = "",
                 Email = input.Email.Trim(),
@@ -114,8 +114,23 @@ namespace SV22T1020742.Shop.Controllers
                 return View(input);
             }
 
-            TempData["SuccessMessage"] = "Đăng ký thành công. Vui lòng vào Thông tin cá nhân để cập nhật Tỉnh/Thành và địa chỉ.";
-            return RedirectToAction(nameof(Login));
+            // Đăng nhập thẳng sau khi đăng ký thành công
+            var userData = new WebUserData()
+            {
+                UserId = customerId.ToString(),
+                UserName = input.Email.Trim(),
+                DisplayName = input.CustomerName.Trim(),
+                Email = input.Email.Trim(),
+                Photo = "",
+                Roles = new List<string>()
+            };
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                userData.CreatePrincipal());
+
+            TempData["SuccessMessage"] = "Đăng ký thành công.";
+            return RedirectToAction("Index", "Home");
         }
 
         [Authorize]

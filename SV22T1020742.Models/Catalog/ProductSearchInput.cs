@@ -31,10 +31,5 @@ namespace SV22T1020742.Models.Catalog
         /// Mức giá tối đa (0 nếu bỏ qua)
         /// </summary>
         public decimal MaxPrice { get; set; }
-
-        /// <summary>
-        /// Kiểu sắp xếp: "", "price_asc", "price_desc"
-        /// </summary>
-        public string SortBy { get; set; } = "";
     }
 }

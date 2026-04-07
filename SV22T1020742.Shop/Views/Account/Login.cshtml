@@ -24,6 +24,11 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
 
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+                }
+
                 <div class="mb-3">
                     <label asp-for="UserName" class="form-label"></label>
                     <input asp-for="UserName" class="form-control" autofocus />

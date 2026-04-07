@@ -20,7 +20,7 @@ namespace SV22T1020742.Shop.Controllers
             var input = new ProductSearchInput
             {
                 Page = 1,
-                PageSize = 8,
+                PageSize = 16,
                 SearchValue = "",
                 CategoryID = 0,
                 SupplierID = 0,
@@ -34,7 +34,7 @@ namespace SV22T1020742.Shop.Controllers
             {
                 FeaturedProducts = result.DataItems
                                          .Where(p => p.IsSelling)
-                                         .Take(8)
+                                         .Take(16)
                                          .ToList()
             };
 
