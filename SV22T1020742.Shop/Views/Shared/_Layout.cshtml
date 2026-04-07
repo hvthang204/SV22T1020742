@@ -1,9 +1,8 @@
-﻿@using SV22T1020742.Shop.AppCodes
-@{
+﻿@{
     var cartCount = 0;
     try
     {
-        cartCount = ShoppingCartHelper.GetShoppingCart().Count;
+        cartCount = SV22T1020742.Shop.AppCodes.ShoppingCartHelper.GetShoppingCart().Count;
     }
     catch
     {
@@ -13,7 +12,7 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 
-    var currentUser = User.GetUserData();
+    var currentUser = SV22T1020742.Shop.AppCodes.WebUserExtensions.GetUserData(User);
     var displayName = string.IsNullOrWhiteSpace(currentUser?.DisplayName)
         ? "Thông tin cá nhân"
         : currentUser!.DisplayName;

@@ -1,8 +1,7 @@
 ﻿@model SV22T1020742.Shop.Models.CheckoutInput
-@using SV22T1020742.Shop.AppCodes
 @{
     ViewData["Title"] = "Đặt mua hàng";
-    var cart = ShoppingCartHelper.GetShoppingCart();
+    var cart = SV22T1020742.Shop.AppCodes.ShoppingCartHelper.GetShoppingCart();
     decimal sum = cart.Sum(x => x.TotalPrice);
 }
 
@@ -26,7 +25,7 @@
                     <label asp-for="DeliveryProvince" class="form-label"></label>
                     <select asp-for="DeliveryProvince"
                             class="form-select"
-                            asp-items="@(await SelectListHelper.Provinces(Model.DeliveryProvince))">
+                            asp-items="@(await SV22T1020742.Shop.AppCodes.SelectListHelper.Provinces(Model.DeliveryProvince))">
                     </select>
                     <span asp-validation-for="DeliveryProvince" class="text-danger"></span>
                 </div>
